@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     utils.url = "github:numtide/flake-utils";
     nix-filter.url = "github:numtide/nix-filter";
   };
@@ -24,7 +24,7 @@
           {
             devShell = pkgs.mkShell {
               buildInputs = with pkgs; [
-                nim2
+                nim
                 nodejs-slim # runs tests compiled with `nim js -r`
               ];
             };
@@ -45,33 +45,33 @@
                 mkdir -p docout/api
                 for srcFile in yaml/*.nim; do
                   echo "generate index for $srcFile"
-                  ${pkgs.nim2}/bin/nim doc --index:only --outdir:docout/api/yaml $srcFile
+                  ${pkgs.nim}/bin/nim doc --index:only --outdir:docout/api/yaml $srcFile
                 done
 
                 (
                   cd doc
                   for rstFile in *.rst; do
-                    ${pkgs.nim2}/bin/nim rst2html -o:../docout/''${rstFile%.rst}.html $rstFile
+                    ${pkgs.nim}/bin/nim rst2html -o:../docout/''${rstFile%.rst}.html $rstFile
                   done
-                  ${pkgs.nim2}/bin/nim c --nimcache:.cache rstPreproc
+                  ${pkgs.nim}/bin/nim c --nimcache:.cache rstPreproc
                   for txtFile in *.txt; do
                     ./rstPreproc -o:tmp.rst $txtFile
                     fn=$(basename -- "$txtFile")
-                    ${pkgs.nim2}/bin/nim rst2html -o:../docout/''${fn%.txt}.html tmp.rst
+                    ${pkgs.nim}/bin/nim rst2html -o:../docout/''${fn%.txt}.html tmp.rst
                     rm tmp.rst
                   done
                   cp docutils.css style.css processing.svg github-mark-white.svg ../docout
                 )
 
-                ${pkgs.nim2}/bin/nim doc -o:docout/api/yaml.html --docSeeSrcUrl:https://github.com/flyx/NimYAML/blob/${self.rev or "master"} yaml
+                ${pkgs.nim}/bin/nim doc -o:docout/api/yaml.html --docSeeSrcUrl:https://github.com/flyx/NimYAML/blob/${self.rev or "master"} yaml
                 for srcFile in yaml/*.nim; do
                   bn=''${srcFile#yaml/}
-                  ${pkgs.nim2}/bin/nim doc -o:docout/api/yaml/''${bn%.nim}.html --docSeeSrcUrl:https://github.com/flyx/NimYAML/blob/yaml/${self.rev or "master"} $srcFile
+                  ${pkgs.nim}/bin/nim doc -o:docout/api/yaml/''${bn%.nim}.html --docSeeSrcUrl:https://github.com/flyx/NimYAML/blob/yaml/${self.rev or "master"} $srcFile
                 done
               '';
               buildPhase = ''
                 # the testing ground runs NimYAML compiled to JS in the browser
-                ${pkgs.nim2}/bin/nim --nimcache:.cache testingGround
+                ${pkgs.nim}/bin/nim --nimcache:.cache testingGround
               '';
               installPhase = ''
                 mkdir -p $out
